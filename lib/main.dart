@@ -1,122 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:uniqlo/Model/uniqlo.dart';
+import 'package:uniqlo/Model/uniqlo_detail.dart';
 
-class Alp extends StatefulWidget {
-  final Uniqlo item;
-
-  const Alp({super.key, required this.item});
-
-  @override
-  State<Alp> createState() => _AlpState();
+void main() {
+  runApp(const Alp());
 }
 
-class _AlpState extends State<Alp> {
-  int quantity = 1;
+class Alp extends StatelessWidget {
+  const Alp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    int totalPrice = widget.item.price * quantity;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.item.imgLabel),
+    return MaterialApp(
+      title: 'Uniqlo Store',
+      theme: ThemeData(
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      home: const MyHomePage(title: 'Uniqlo Store'),
+    );
+  }
+}
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+  final String title;
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: SafeArea(
+        child: ListView.builder(
+          itemCount: Uniqlo.samples.length,
+          itemBuilder: (BuildContext context, int index) {
+            return buildRecipeCard(Uniqlo.samples[index]);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget buildRecipeCard(Uniqlo uniqlo) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => UniqloDetail(item: uniqlo),
+          ),
+        );
+      },
+      child: Card(
+        margin: const EdgeInsets.all(10),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image(
-                  image: AssetImage(widget.item.imageUrl),
-                  height: 300,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
+          children: <Widget>[
+            Image(
+              image: AssetImage(uniqlo.imageUrl),
+              width: 150,
+              height: 200,
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 20),
-
-            Text(
-              widget.item.imgLabel,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-
-            Text(
-              widget.item.detail,
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 20),
-
-            Text(
-              'ราคาต่อชิ้น: ${widget.item.price} บาท',
-              style: const TextStyle(fontSize: 18),
-            ),
-            const Spacer(),
-
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('จำนวน:', style: TextStyle(fontSize: 18)),
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () {
-                              if (quantity > 1) {
-                                setState(() {
-                                  quantity--;
-                                });
-                              }
-                            },
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                          Text(
-                            '$quantity',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              setState(() {
-                                quantity++;
-                              });
-                            },
-                            icon: const Icon(Icons.add_circle_outline),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const Divider(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'ราคารวมทั้งหมด:',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        '$totalPrice บาท',
-                        style: const TextStyle(
-                          fontSize: 20, 
-                          fontWeight: FontWeight.bold, 
-                          color: Colors.red
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(uniqlo.imgLabel),
             ),
           ],
         ),
